@@ -9,6 +9,10 @@ Small bearer-token proxy in front of an OpenAI-compatible local model server
 - rate-limits each source IP to 12 requests/minute
 - caps request bodies at 2 MB
 - forwards to `AI_PROXY_UPSTREAM` (default `http://127.0.0.1:11434`)
+- optionally writes Prometheus textfile metrics to `AI_PROXY_METRICS_FILE`:
+  requests by HTTP status, request-duration histogram, active requests,
+  prompt/completion/reasoning token totals and usage-response count for
+  non-streaming JSON responses. Metrics contain no prompts or credentials.
 
 The proxy is intended to sit behind a Cloudflare Tunnel or another authenticated
 ingress. Do not expose ports 8081 or 8080 directly to the internet.
@@ -37,6 +41,7 @@ is configured with the environment file in `/etc/kestrel-ai-proxy/env`
 
 ```sh
 AI_PROXY_UPSTREAM=http://127.0.0.1:8080
+AI_PROXY_METRICS_FILE=/var/lib/prometheus/node-exporter/kestrel_ai_proxy.prom
 ```
 
 Install the model service unit and enable it:
@@ -62,6 +67,21 @@ curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/v1/chat/complet
 The Strata OpenAI server accepts the legacy `qwen2.5-coder:3b` model name and
 serves the loaded model, so existing `AI_REVIEW_MODEL` repository secrets do not
 need to change.
+
+### Telemetry
+
+Strata exposes its usage and speed counters at
+`http://127.0.0.1:8080/metrics/prometheus` (llama.cpp/vLLM-compatible names plus
+`strata:*` totals, prompt/decode throughput, latency histograms, slots and
+hardware facts). On VM 101 a 1-second `strata-ai-metrics.timer` copies that
+output plus `kestrel_ai_service_up` gauges into
+`/var/lib/prometheus/node-exporter/strata_ai.prom`. The proxy writes its own
+`kestrel_ai_proxy_*` metrics to
+`/var/lib/prometheus/node-exporter/kestrel_ai_proxy.prom`. Node exporter serves
+both textfiles on `:9100`, and Falcon Prometheus scrapes them through the
+existing 1-second `guest-node` job. The Falcon `Clust01 AI Telemetry` dashboard
+(`uid=clust01-ai`) charts request/token usage, decode/prefill speed, queue depth,
+latency percentiles, proxy errors and decode tokens per watt.
 
 ### Rollback to Ollama
 
