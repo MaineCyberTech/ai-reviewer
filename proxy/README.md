@@ -71,7 +71,7 @@ need to change.
 ### Telemetry
 
 Strata exposes its usage and speed counters at
-`http://127.0.0.1:8080/metrics/prometheus` (llama.cpp/vLLM-compatible names plus
+`http://127.0.0.1:8080/metrics?format=prometheus` (llama.cpp/vLLM-compatible names plus
 `strata:*` totals, prompt/decode throughput, latency histograms, slots and
 hardware facts). On VM 101 a 1-second `strata-ai-metrics.timer` copies that
 output plus `kestrel_ai_service_up` gauges into

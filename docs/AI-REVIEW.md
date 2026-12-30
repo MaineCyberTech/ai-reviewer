@@ -74,8 +74,9 @@ human decision; the lightweight Ollama `qwen2.5-coder:3b` service remains
 installed as a rollback path.
 
 Usage and speed are observable through Falcon: Strata's
-`/metrics/prometheus` output is exported via node_exporter's textfile collector
-at 1-second resolution, and the proxy writes its own status/latency/token
+`/metrics?format=prometheus` output (plus its llama.cpp-compatible
+`/metrics/prometheus` endpoint) is exported via node_exporter's textfile
+collector at 1-second resolution, and the proxy writes its own status/latency/token
 counters to the same collector. The `Clust01 AI Telemetry` dashboard
 (`uid=clust01-ai`) shows requests, prompt/generated tokens, decode and prefill
 tok/s, latency percentiles, queue depth, errors and tokens per watt.
