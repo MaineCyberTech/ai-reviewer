@@ -8,7 +8,7 @@ This repository contains:
 - `.github/workflows/bot-approval.yml` — reusable approval workflow triggered by the `bot-approve` label.
 - `.github/scripts/ai_review.py` — OpenAI-compatible review client.
 - `.github/prompts/ai-review.md` — review instructions.
-- `proxy/` — authenticated proxy for the GPU-backed Ollama endpoint.
+- `proxy/` — authenticated proxy for the GPU-backed Strata/Ollama endpoint.
 - `docs/` — setup, security and optional GitHub App notes.
 - `examples/` — caller workflows for a consuming repository.
 
@@ -19,7 +19,7 @@ consumer repo PR
   -> reusable ai-review workflow
   -> https://<reviewer endpoint>/v1/chat/completions
   -> authenticated proxy
-  -> Ollama on the GPU host
+  -> Strata (or Ollama) on the GPU host
   -> advisory PR comment
 
 maintainer applies bot-approve label
@@ -39,7 +39,7 @@ Add these repository secrets:
 |---|---|---|
 | `AI_REVIEW_ENDPOINT` | yes | OpenAI-compatible endpoint, for example `https://ai.example.com/v1/chat/completions` |
 | `AI_REVIEW_API_KEY` | yes | Bearer token accepted by the proxy |
-| `AI_REVIEW_MODEL` | no | Model name, defaults to `qwen2.5-coder:3b` |
+| `AI_REVIEW_MODEL` | no | Model name sent to the endpoint; defaults to `qwen2.5-coder:3b` for backwards compatibility. The VM 101 Strata server ignores the requested name and serves Qwen4-35B-A3B Compact. |
 
 Create `.github/workflows/ai-review.yml`:
 
@@ -149,7 +149,8 @@ to approve. At least one required context must resolve to a non-failed state.
 - `AI_REVIEW_API_KEY` — bearer token accepted by the authenticated model
   proxy. Caller repositories store it as a repository secret; the proxy token
   lives at `/etc/kestrel-ai-proxy/token` on review VM 101 (0600). Rotate both
-  sides together.
+  sides together. The proxy forwards to Strata on `127.0.0.1:8080` (Qwen4-35B-A3B
+  Compact on an RTX 4070 Ti Super 16 GB); no API key is needed on loopback.
 - `GITHUB_TOKEN` — workflow token with `contents: read` and
   `pull-requests: write`. It posts the advisory comment and submits the formal
   approval. The calling repository must set

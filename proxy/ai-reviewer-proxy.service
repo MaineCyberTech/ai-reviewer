@@ -1,6 +1,6 @@
 [Unit]
 Description=Authenticated proxy for the Kestrel AI reviewer
-After=network-online.target ollama.service
+After=network-online.target ollama.service strata-ai.service
 Wants=network-online.target
 
 [Service]
