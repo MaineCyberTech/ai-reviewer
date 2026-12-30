@@ -64,8 +64,19 @@ group. The client retries HTTP 429, 5xx and Cloudflare 524 up to three times
 with backoff. A shared GPU may still be busy across repositories; the retry is
 best-effort and the review remains advisory.
 
+The current VM 101 reviewer runs **Qwen4-35B-A3B Compact** on an RTX 4070 Ti
+Super 16 GB through Strata (32K context, int8 KV, MTP auto, CPU vision reader,
+two request slots). On the 2026-12-30 evaluation suite it passed 9/9 accuracy
+cases and sustained roughly 180 decode tokens/s single-stream and 181
+aggregate decode tokens/s with four concurrent clients, with zero request
+errors and no thermal throttling. Reviews are advisory and still require a
+human decision; the lightweight Ollama `qwen2.5-coder:3b` service remains
+installed as a rollback path.
+
 ## Limitations
 
-A small local model is a first pass, not an authority. Use a larger hosted model
+A local model is a first pass, not an authority. Use a larger hosted model
 by changing `AI_REVIEW_MODEL` or pointing `AI_REVIEW_ENDPOINT` at a different
-OpenAI-compatible service.
+OpenAI-compatible service. The endpoint accepts only one model at a time and
+has two execution slots; longer diffs and concurrent repositories share that
+capacity.
